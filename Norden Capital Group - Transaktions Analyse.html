@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Norden Capital Group - Transaktions Analyse</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #000000;
+            color: white;
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(116deg, #0C3C60 35.15625%, #09B5DA 100%);
+            padding: 30px 0;
+            margin-bottom: 40px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(9, 181, 218, 0.3);
+            animation: headerGlow 3s ease-in-out infinite alternate;
+        }
+        
+        @keyframes headerGlow {
+            from { box-shadow: 0 10px 30px rgba(9, 181, 218, 0.3); }
+            to { box-shadow: 0 15px 40px rgba(9, 181, 218, 0.5); }
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header h2 {
+            font-size: 1.8rem;
+            font-weight: 300;
+            opacity: 0.9;
+        }
+        
+        .projekteret-afkast {
+            background: linear-gradient(45deg, #2E8B57, #32CD32);
+            padding: 10px 30px;
+            border-radius: 25px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 20px;
+            display: inline-block;
+            animation: pulse 2s infinite;
+            box-shadow: 0 5px 15px rgba(50, 205, 50, 0.4);
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .section {
+            background: rgba(255, 255, 255, 0.05);
+            margin: 30px 0;
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid rgba(9, 181, 218, 0.3);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .section h3 {
+            background: linear-gradient(116deg, #0C3C60 35.15625%, #09B5DA 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin: 20px 0;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #09B5DA;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid rgba(9, 181, 218, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #09B5DA;
+            box-shadow: 0 0 20px rgba(9, 181, 218, 0.5);
+            transform: scale(1.02);
+        }
+        
+        .calculated-value {
+            background: linear-gradient(45deg, #2E8B57, #32CD32);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid #32CD32;
+            border-radius: 10px;
+            margin: 10px 0;
+            animation: countUp 0.5s ease;
+        }
+        
+        @keyframes countUp {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .cost-breakdown {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .cost-item {
+            background: rgba(255, 165, 0, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #FF6B35;
+        }
+        
+        .cost-total {
+            grid-column: 1 / -1;
+            background: rgba(255, 69, 69, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #FF4545;
+        }
+        
+        .pie-chart-container {
+            width: 300px;
+            height: 300px;
+            margin: 20px auto;
+            position: relative;
+        }
+        
+        .pie-chart {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(
+                #2E8B57 0% 77%,
+                #FF6B35 77% 97%,
+                #45B7D1 97% 100%
+            );
+            animation: rotate 2s ease-in-out;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .cost-message {
+            text-align: center;
+            font-size: 1.3rem;
+            color: #32CD32;
+            font-weight: bold;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(50, 205, 50, 0.1);
+            border-radius: 10px;
+            border: 2px solid #32CD32;
+            animation: glow 2s infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { box-shadow: 0 0 20px rgba(50, 205, 50, 0.3); }
+            to { box-shadow: 0 0 30px rgba(50, 205, 50, 0.6); }
+        }
+        
+        .exit-price {
+            font-size: 2rem !important;
+            text-align: center;
+            padding: 25px;
+            margin: 20px 0;
+            background: linear-gradient(45deg, #32CD32, #00FF88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            border: 3px solid #32CD32;
+            border-radius: 15px;
+            animation: megaGlow 1.5s infinite alternate;
+        }
+        
+        @keyframes megaGlow {
+            from { 
+                box-shadow: 0 0 30px rgba(50, 205, 50, 0.5);
+                transform: scale(1);
+            }
+            to { 
+                box-shadow: 0 0 50px rgba(50, 205, 50, 0.8);
+                transform: scale(1.02);
+            }
+        }
+        
+        .total-return {
+            font-size: 2.5rem !important;
+            text-align: center;
+            padding: 30px;
+            margin: 30px 0;
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            border: 4px solid #FFD700;
+            border-radius: 20px;
+            position: relative;
+            animation: celebrate 2s infinite alternate;
+        }
+        
+        @keyframes celebrate {
+            from { 
+                box-shadow: 0 0 40px rgba(255, 215, 0, 0.6);
+                transform: scale(1);
+            }
+            to { 
+                box-shadow: 0 0 60px rgba(255, 215, 0, 0.9);
+                transform: scale(1.05);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container { padding: 10px; }
+            .header h1 { font-size: 1.8rem; }
+            .header h2 { font-size: 1.3rem; }
+            .cost-breakdown { grid-template-columns: 1fr; }
+            .pie-chart-container { width: 250px; height: 250px; }
+        }
+        
+        .sample-button {
+            background: linear-gradient(45deg, #09B5DA, #0C3C60);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 20px auto;
+            display: block;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(9, 181, 218, 0.4);
+        }
+        
+        .sample-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(9, 181, 218, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>NORDEN CAPITAL GROUP</h1>
+            <h2>Transaktions Analyse</h2>
+            <div class="projekteret-afkast">📈 Projekteret Afkast</div>
+        </header>
+
+        <button class="sample-button" onclick="loadSampleData()">
+            📊 Indlæs Eksempel Data
+        </button>
+
+        <div class="section visible">
+            <h3>1. Information</h3>
+            <div class="form-group">
+                <label class="form-label">Dato:</label>
+                <input type="date" id="date" class="form-control">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Navn:</label>
+                <input type="text" id="name" class="form-control" placeholder="Indtast dit navn">
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>2. Indtægtsberegning</h3>
+            <div class="form-group">
+                <label class="form-label">Pris pr. nat (Booking.com):</label>
+                <input type="number" id="prisPrNat" class="form-control" placeholder="150">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Lejede nætter om året:</label>
+                <input type="number" id="lejedeNaetter" class="form-control" placeholder="146">
+            </div>
+            <div class="calculated-value" id="bruttoLejeindtaegter">
+                Brutto lejeindtægter: 0 EUR
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>3. Driftsomkostninger</h3>
+            <div class="cost-breakdown">
+                <div class="cost-item">
+                    <strong>Udlejningsselskab (20% af omsætning):</strong>
+                    <div id="udlejningsselskab">0 EUR</div>
+                </div>
+                <div class="cost-item">
+                    <strong>Vedligeholdelse og reparationer:</strong>
+                    <div>660 EUR</div>
+                </div>
+                <div class="cost-total">
+                    <strong>Samlede årlige omkostninger:</strong>
+                    <div id="totalOmkostninger">660 EUR</div>
+                </div>
+            </div>
+            
+            <div class="pie-chart-container">
+                <div class="pie-chart"></div>
+            </div>
+            
+            <div class="cost-message">
+                💰 Omkostninger er kun 23% af din omsætning
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>4. Netto indkomst</h3>
+            <div class="calculated-value" id="nettoIndkomst">
+                Netto lejeindtægt pr. år: 0 EUR
+            </div>
+            <div class="form-group">
+                <label class="form-label">Købspris:</label>
+                <input type="number" id="koebspris" class="form-control" placeholder="148000">
+            </div>
+            <div class="calculated-value" id="projekteretRente">
+                Projekteret årlig rente: 0.0%
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>5. Exit strategi</h3>
+            <div class="form-group">
+                <label class="form-label">Diskonteringsfaktor (%):</label>
+                <input type="number" id="diskonteringsfaktor" class="form-control" placeholder="9" step="0.1">
+            </div>
+            <div class="calculated-value exit-price" id="projekteretExitPris">
+                🎯 Projekteret exit pris: 0 EUR
+            </div>
+            <div class="calculated-value" id="vaerdiforoegelse">
+                Værdiforøgelse/Delta: 0 EUR
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>6. Akkumuleret afkast</h3>
+            <div class="calculated-value" id="cashflow3Aar">
+                Lejeindtægt/Cashflow (3 år): 0 EUR
+            </div>
+            <div class="calculated-value total-return" id="totaltAfkast">
+                🏆 TOTALT AFKAST: 0 EUR
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Set current date
+        document.getElementById('date').valueAsDate = new Date();
+        
+        // Animation on scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        });
+
+        document.querySelectorAll('.section:not(.visible)').forEach(section => {
+            observer.observe(section);
+        });
+
+        // Load sample data
+        function loadSampleData() {
+            document.getElementById('name').value = 'Investor Eksempel';
+            document.getElementById('prisPrNat').value = '150';
+            document.getElementById('lejedeNaetter').value = '146';
+            document.getElementById('koebspris').value = '148000';
+            document.getElementById('diskonteringsfaktor').value = '9';
+            updateCalculations();
+        }
+
+        // Update calculations
+        function updateCalculations() {
+            const prisPrNat = parseFloat(document.getElementById('prisPrNat').value) || 0;
+            const lejedeNaetter = parseFloat(document.getElementById('lejedeNaetter').value) || 0;
+            const koebspris = parseFloat(document.getElementById('koebspris').value) || 0;
+            const diskonteringsfaktor = parseFloat(document.getElementById('diskonteringsfaktor').value) || 9;
+            
+            // Calculate brutto lejeindtægter
+            const bruttoLejeindtaegter = prisPrNat * lejedeNaetter;
+            document.getElementById('bruttoLejeindtaegter').innerHTML = 
+                `Brutto lejeindtægter: ${bruttoLejeindtaegter.toLocaleString('da-DK')} EUR`;
+            
+            // Calculate driftsomkostninger
+            const udlejningsselskab = bruttoLejeindtaegter * 0.20;
+            const vedligeholdelse = 660;
+            const totalOmkostninger = udlejningsselskab + vedligeholdelse;
+            
+            document.getElementById('udlejningsselskab').textContent = 
+                `${udlejningsselskab.toLocaleString('da-DK')} EUR`;
+            document.getElementById('totalOmkostninger').textContent = 
+                `${totalOmkostninger.toLocaleString('da-DK')} EUR`;
+            
+            // Calculate netto indkomst
+            const nettoIndkomst = bruttoLejeindtaegter - totalOmkostninger;
+            document.getElementById('nettoIndkomst').innerHTML = 
+                `Netto lejeindtægt pr. år: ${nettoIndkomst.toLocaleString('da-DK')} EUR`;
+            
+            // Calculate projekteret rente
+            const projekteretRente = koebspris > 0 ? (nettoIndkomst / koebspris) * 100 : 0;
+            document.getElementById('projekteretRente').innerHTML = 
+                `Projekteret årlig rente: ${projekteretRente.toFixed(1)}%`;
+            
+            // Calculate exit strategy
+            const projekteretExitPris = diskonteringsfaktor > 0 ? nettoIndkomst / (diskonteringsfaktor / 100) : 0;
+            document.getElementById('projekteretExitPris').innerHTML = 
+                `🎯 Projekteret exit pris: ${projekteretExitPris.toLocaleString('da-DK')} EUR`;
+            
+            const vaerdiforoegelse = projekteretExitPris - koebspris;
+            document.getElementById('vaerdiforoegelse').innerHTML = 
+                `Værdiforøgelse/Delta: ${vaerdiforoegelse.toLocaleString('da-DK')} EUR`;
+            
+            // Calculate total return
+            const cashflow3Aar = nettoIndkomst * 3;
+            document.getElementById('cashflow3Aar').innerHTML = 
+                `Lejeindtægt/Cashflow (3 år): ${cashflow3Aar.toLocaleString('da-DK')} EUR`;
+            
+            const totaltAfkast = cashflow3Aar + vaerdiforoegelse;
+            document.getElementById('totaltAfkast').innerHTML = 
+                `🏆 TOTALT AFKAST: ${totaltAfkast.toLocaleString('da-DK')} EUR`;
+            
+            // Update cost percentage message
+            if (bruttoLejeindtaegter > 0) {
+                const costPercentage = ((totalOmkostninger / bruttoLejeindtaegter) * 100).toFixed(0);
+                document.querySelector('.cost-message').innerHTML = 
+                    `💰 Omkostninger er kun ${costPercentage}% af din omsætning`;
+            }
+        }
+
+        // Add event listeners
+        ['prisPrNat', 'lejedeNaetter', 'koebspris', 'diskonteringsfaktor'].forEach(id => {
+            document.getElementById(id).addEventListener('input', updateCalculations);
+        });
+        
+        // Initial calculation
+        updateCalculations();
+    </script>
+</body>
+</html>
